@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-brand">
+      <div class="admin-brand-title">GreenDraw</div>
+      <div class="admin-brand-sub">Admin Panel</div>
+    </div>
+    <nav class="admin-nav">
+      <a class="admin-link active" onclick="adminPanel('dashboard',this)">📊 Dashboard</a>
+      <a class="admin-link" onclick="adminPanel('users',this)">👥 Users</a>
+      <a class="admin-link" onclick="adminPanel('scores',this)">🏌️ Scores</a>
+      <a class="admin-link" onclick="adminPanel('draws',this)">🎰 Draw Engine</a>
+      <a class="admin-link" href="draw-results.html">🎯 Result Checker</a>
+      <a class="admin-link" onclick="adminPanel('charities',this)">💚 Charities</a>
+      <a class="admin-link" onclick="adminPanel('winners',this)">🏆 Winners</a>
+    </nav>
+    <div style="padding:12px 10px;border-top:1px solid var(--border);">
+      <a class="admin-link" href="dashboard.html">← User Dashboard</a>
+      <button class="admin-link" onclick="adminLogout()" style="color:var(--error);">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+    <div class="admin-header">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="sidebar-toggle" id="adminToggle" onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+        <h1 class="admin-title" id="adminTitle">Dashboard</h1>
+      </div>
+      <span class="badge badge-gold">Admin</span>
+    </div>
+
+    <div class="admin-content" id="adminContent">
+      <!-- Populated by JS -->
+      <div class="skeleton" style="height:100px;border-radius:14px;margin-bottom:16px;"></div>
+      <div class="skeleton" style="height:300px;border-radius:14px;"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

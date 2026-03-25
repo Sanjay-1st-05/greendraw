@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+
+<div class="auth-layout">
+  <!-- LEFT PANEL -->
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=1200&q=80&auto=format&fit=crop" alt="Golf" class="auth-bg-img" />
+    <div class="auth-visual-overlay"></div>
+    <div class="auth-visual-content">
+      <a href="../index.html" class="nav-logo" style="margin-bottom:auto;">Green<span>Draw</span></a>
+      <div>
+        <blockquote class="auth-quote">
+          "Every swing you take contributes to something bigger than the game."
+        </blockquote>
+        <p class="auth-quote-attr">— GreenDraw Philosophy</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <a href="../index.html" class="auth-back">← Back to Home</a>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Sign in to your GreenDraw account</p>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password
+            <a href="#" class="auth-forgot" id="forgotLink">Forgot?</a>
+          </label>
+          <div class="input-wrap">
+            <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="current-password" />
+            <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="Toggle password">👁</button>
+          </div>
+        </div>
+        <div id="loginError" class="auth-error hidden"></div>
+        <button type="submit" class="btn btn-gold w-full" id="loginBtn" style="justify-content:center;">
+          Sign In
+        </button>
+      </form>
+
+      <div class="divider-text"><span>or</span></div>
+
+      <p class="auth-switch">
+        Don't have an account? <a href="signup.html">Create one →</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" id="forgotClose">✕</button>
+    <h2 class="modal-title">Reset Password</h2>
+    <p class="text-muted text-sm mb-24">Enter your email and we'll send a reset link.</p>
+    <div class="form-group mb-24">
+      <label class="form-label">Email Address</label>
+      <input type="email" id="resetEmail" class="form-input" placeholder="you@example.com" />
+    </div>
+    <button class="btn btn-gold w-full" id="resetBtn" style="justify-content:center;">Send Reset Link</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script>
+(async () => {
+  // Already logged in?
+  const user = await getCurrentUser().catch(() => null);
+  if (user) window.location.href = 'dashboard.html';
+})();
+
+const form      = document.getElementById('loginForm');
+const loginBtn  = document.getElementById('loginBtn');
+const errBox    = document.getElementById('loginError');
+const pwdToggle = document.getElementById('pwdToggle');
+const pwdInput  = document.getElementById('password');
+
+pwdToggle.addEventListener('click', () => {
+  pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+  pwdToggle.textContent = pwdInput.type === 'password' ? '👁' : '🙈';
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errBox.classList.add('hidden');
+  setLoading(loginBtn, true);
+
+  const email    = document.getElementById('email').value.trim();
+  const password = pwdInput.value;
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  setLoading(loginBtn, false);
+
+  if (error) {
+    errBox.textContent = error.message;
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  showToast('Welcome back!', 'success');
+  setTimeout(() => window.location.href = 'dashboard.html', 700);
+});
+
+// Forgot password
+document.getElementById('forgotLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('forgotModal').classList.add('open');
+});
+document.getElementById('forgotClose').addEventListener('click', () => {
+  document.getElementById('forgotModal').classList.remove('open');
+});
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  const email = document.getElementById('resetEmail').value.trim();
+  if (!email) return showToast('Please enter your email.', 'error');
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + '/pages/reset-password.html'
+  });
+  if (error) return showToast(error.message, 'error');
+  showToast('Reset link sent! Check your inbox.', 'success');
+  document.getElementById('forgotModal').classList.remove('open');
+});
+</script>
+</body>
+</html>

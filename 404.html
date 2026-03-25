@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+    .err-wrap { max-width: 480px; padding: 40px 24px; }
+    .err-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 9rem;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--border);
+      margin-bottom: 8px;
+    }
+    .err-icon { font-size: 4rem; margin-bottom: 16px; }
+    .err-title { font-size: 2rem; font-weight: 300; margin-bottom: 12px; }
+    .err-desc { color: var(--text-muted); margin-bottom: 32px; line-height: 1.7; }
+    .err-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<div class="err-wrap">
+  <div class="err-num">404</div>
+  <div class="err-icon">⛳</div>
+  <h1 class="err-title">Shot out of bounds.</h1>
+  <p class="err-desc">Looks like this page took a wrong turn on the fairway. Let's get you back on course.</p>
+  <div class="err-links">
+    <a href="index.html" class="btn btn-gold">← Back to Home</a>
+    <a href="pages/dashboard.html" class="btn btn-outline">Dashboard</a>
+  </div>
+</div>
+</body>
+</html>

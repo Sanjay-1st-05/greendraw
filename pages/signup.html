@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+
+<div class="auth-layout">
+  <!-- LEFT VISUAL -->
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?w=1200&q=80&auto=format&fit=crop" alt="Golf" class="auth-bg-img" />
+    <div class="auth-visual-overlay"></div>
+    <div class="auth-visual-content">
+      <a href="../index.html" class="nav-logo" style="margin-bottom:auto;">Green<span>Draw</span></a>
+      <div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:300;color:var(--text-primary);margin-bottom:16px;line-height:1.2;">
+          Join thousands of golfers <em style="font-style:italic;color:var(--gold);">making a difference.</em>
+        </h2>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:24px;">
+          <div style="display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:0.9rem;">
+            <span style="color:var(--gold);font-size:1.1rem;">✓</span> Monthly draw prizes
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:0.9rem;">
+            <span style="color:var(--gold);font-size:1.1rem;">✓</span> Stableford score tracker
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:0.9rem;">
+            <span style="color:var(--gold);font-size:1.1rem;">✓</span> Choose your charity
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;color:var(--text-muted);font-size:0.9rem;">
+            <span style="color:var(--gold);font-size:1.1rem;">✓</span> Jackpot rollover system
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+      <a href="../index.html" class="auth-back">← Back to Home</a>
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-subtitle">Join GreenDraw — free to sign up, cancel anytime</p>
+
+      <form class="auth-form" id="signupForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="firstName">First Name</label>
+            <input type="text" id="firstName" class="form-input" placeholder="John" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lastName">Last Name</label>
+            <input type="text" id="lastName" class="form-input" placeholder="Smith" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" class="form-input" placeholder="Min 8 characters" required autocomplete="new-password" minlength="8" />
+            <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="Toggle password">👁</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Membership Plan</label>
+          <div class="plan-select-wrap">
+            <label class="plan-option" id="planMonthly">
+              <input type="radio" name="plan" value="monthly" checked />
+              <div class="plan-option-name">Monthly</div>
+              <div class="plan-option-price">£14.99/mo</div>
+            </label>
+            <label class="plan-option" id="planYearly">
+              <input type="radio" name="plan" value="yearly" />
+              <div class="plan-option-name">Yearly</div>
+              <div class="plan-option-price">£119.99/yr</div>
+              <div class="plan-option-saving">Save £59.89</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="charity">Select Your Charity</label>
+          <select id="charity" class="form-select" required>
+            <option value="">Loading charities…</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="charityPct">Charity Contribution: <span id="pctDisplay">10</span>%</label>
+          <input type="range" id="charityPct" min="10" max="50" value="10"
+            style="width:100%;accent-color:var(--gold);cursor:pointer;" />
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-dim);margin-top:4px;">
+            <span>10% (min)</span><span>50%</span>
+          </div>
+        </div>
+
+        <div id="signupError" class="auth-error hidden"></div>
+
+        <button type="submit" class="btn btn-gold w-full" id="signupBtn" style="justify-content:center;">
+          Create Account
+        </button>
+
+        <p style="font-size:0.75rem;color:var(--text-dim);text-align:center;">
+          By signing up you agree to our Terms of Service and Privacy Policy.
+        </p>
+      </form>
+
+      <div class="divider-text"><span>or</span></div>
+      <p class="auth-switch">
+        Already have an account? <a href="login.html">Sign in →</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script>
+(async () => {
+  const user = await getCurrentUser().catch(() => null);
+  if (user) window.location.href = 'dashboard.html';
+
+  // Pre-select plan from URL param
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('plan') === 'yearly') {
+    document.querySelector('[name="plan"][value="yearly"]').checked = true;
+    document.getElementById('planYearly').classList.add('selected');
+  } else {
+    document.getElementById('planMonthly').classList.add('selected');
+  }
+
+  // Plan option toggle
+  document.querySelectorAll('.plan-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  // Charity range
+  document.getElementById('charityPct').addEventListener('input', function() {
+    document.getElementById('pctDisplay').textContent = this.value;
+  });
+
+  // Password toggle
+  const pwdInput = document.getElementById('password');
+  document.getElementById('pwdToggle').addEventListener('click', () => {
+    pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    document.getElementById('pwdToggle').textContent = pwdInput.type === 'password' ? '👁' : '🙈';
+  });
+
+  // Load charities
+  await loadCharityOptions();
+})();
+
+async function loadCharityOptions() {
+  const sel = document.getElementById('charity');
+  try {
+    const { data } = await sb.from('charities').select('id, name').eq('active', true);
+    if (data && data.length) {
+      sel.innerHTML = data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    } else {
+      sel.innerHTML = `
+        <option value="golf-foundation">Golf Foundation</option>
+        <option value="cancer-research">Cancer Research UK</option>
+        <option value="macmillan">Macmillan Cancer Support</option>
+        <option value="mind">Mind Mental Health</option>
+      `;
+    }
+  } catch {
+    sel.innerHTML = `
+      <option value="golf-foundation">Golf Foundation</option>
+      <option value="cancer-research">Cancer Research UK</option>
+      <option value="macmillan">Macmillan Cancer Support</option>
+    `;
+  }
+}
+
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errBox = document.getElementById('signupError');
+  errBox.classList.add('hidden');
+  const btn = document.getElementById('signupBtn');
+  setLoading(btn, true);
+
+  const firstName   = document.getElementById('firstName').value.trim();
+  const lastName    = document.getElementById('lastName').value.trim();
+  const email       = document.getElementById('email').value.trim();
+  const password    = document.getElementById('password').value;
+  const plan        = document.querySelector('[name="plan"]:checked').value;
+  const charityId   = document.getElementById('charity').value;
+  const charityPct  = parseInt(document.getElementById('charityPct').value);
+
+  // Sign up
+  const { data: authData, error: authErr } = await sb.auth.signUp({
+    email, password,
+    options: {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`
+      }
+    }
+  });
+
+  if (authErr) {
+    errBox.textContent = authErr.message;
+    errBox.classList.remove('hidden');
+    setLoading(btn, false);
+    return;
+  }
+
+  const userId = authData.user?.id;
+  if (userId) {
+    // Upsert profile
+    await sb.from('profiles').upsert({
+      id: userId,
+      first_name: firstName,
+      last_name: lastName,
+      full_name: `${firstName} ${lastName}`,
+      plan,
+      charity_id: charityId,
+      charity_percentage: charityPct,
+      subscription_status: 'active',
+      role: 'user',
+      subscription_start: new Date().toISOString()
+    });
+  }
+
+  setLoading(btn, false);
+  showToast('Account created! Welcome to GreenDraw 🎉', 'success');
+  setTimeout(() => window.location.href = 'dashboard.html', 1000);
+});
+</script>
+</body>
+</html>

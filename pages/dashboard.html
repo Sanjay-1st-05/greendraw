@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="dash-layout">
+
+  <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="../index.html" class="nav-logo" style="font-size:1.25rem;">Green<span>Draw</span></a>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">G</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading…</div>
+        <div class="user-plan" id="userPlan">— plan</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="sidebar-link active" data-panel="overview" onclick="showPanel('overview',this)">
+        <span class="link-icon">🏠</span> Overview
+      </a>
+      <a class="sidebar-link" data-panel="scores" onclick="showPanel('scores',this)">
+        <span class="link-icon">📊</span> My Scores
+      </a>
+      <a class="sidebar-link" data-panel="draws" onclick="showPanel('draws',this)">
+        <span class="link-icon">🎰</span> Draw History
+      </a>
+
+      <div class="nav-section-label">Account</div>
+      <a class="sidebar-link" data-panel="charity" onclick="showPanel('charity',this)">
+        <span class="link-icon">💚</span> My Charity
+      </a>
+      <a class="sidebar-link" data-panel="winnings" onclick="showPanel('winnings',this)">
+        <span class="link-icon">🏆</span> My Winnings
+      </a>
+      <a class="sidebar-link" data-panel="subscription" onclick="showPanel('subscription',this)">
+        <span class="link-icon">💳</span> Subscription
+      </a>
+      <a class="sidebar-link" data-panel="profile" onclick="showPanel('profile',this)">
+        <span class="link-icon">👤</span> Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="sidebar-link" onclick="logout()" style="color:var(--error);width:100%;">
+        <span class="link-icon">🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+  <main class="dash-main">
+
+    <!-- Header -->
+    <div class="dash-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+        <h1 class="dash-title" id="pageTitle">Overview</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="notif-btn" id="notifBtn" onclick="showPanel('notifications',document.querySelector('[data-panel=notifications]') || null)" title="Notifications">
+          🔔
+          <span class="notif-badge hidden" id="notifCount">0</span>
+        </button>
+        <span class="badge badge-green" id="subBadge">● Active</span>
+        <span class="text-muted text-sm" id="currentDate"></span>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- ══ OVERVIEW PANEL ══ -->
+      <div class="content-panel active" id="panel-overview">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-card-label">Plan</div>
+            <div class="stat-card-value" id="statPlan">—</div>
+            <div class="stat-card-sub" id="statRenewal">Loading…</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-card-label">Scores Logged</div>
+            <div class="stat-card-value" id="statScores">0</div>
+            <div class="stat-card-sub">of 5 max slots</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Draws Entered</div>
+            <div class="stat-card-value" id="statDraws">0</div>
+            <div class="stat-card-sub">total lifetime</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Total Won</div>
+            <div class="stat-card-value" id="statWon">£0</div>
+            <div class="stat-card-sub" id="statWonSub">0 prizes</div>
+          </div>
+        </div>
+
+        <!-- Charity impact strip -->
+        <div class="card mb-16" id="charityStrip" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="section-head">Charitable Impact</span>
+            <button class="btn btn-ghost btn-sm" onclick="showPanel('charity',document.querySelector('[data-panel=charity]'))">Manage →</button>
+          </div>
+          <div id="charityStripContent"><div class="skeleton" style="height:50px;border-radius:8px;"></div></div>
+        </div>
+
+        <!-- Latest scores -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="section-head">Latest Scores</span>
+            <button class="btn btn-ghost btn-sm" onclick="showPanel('scores',document.querySelector('[data-panel=scores]'))">All Scores →</button>
+          </div>
+          <div id="latestScoresPreview"><div class="skeleton" style="height:180px;border-radius:10px;"></div></div>
+        </div>
+      </div>
+
+      <!-- ══ SCORES PANEL ══ -->
+      <div class="content-panel" id="panel-scores">
+        <div class="scores-header">
+          <div>
+            <div class="panel-title">Stableford Scores</div>
+            <div class="panel-subtitle">Your 5 most recent scores. Adding a 6th removes the oldest automatically.</div>
+          </div>
+          <button class="btn btn-gold btn-sm" id="addScoreToggle" onclick="toggleAddScore()">+ Add Score</button>
+        </div>
+
+        <!-- ✅ FIXED: Add score form — proper grid layout, no overflow -->
+        <div class="add-score-form" id="addScoreForm">
+          <div class="form-title"><span>⛳</span> Log New Score</div>
+          <div class="score-input-row">
+            <div class="form-group">
+              <label class="form-label">Score (1–45)</label>
+              <input type="number" id="newScore" class="form-input"
+                     min="1" max="45" placeholder="e.g. 32"
+                     style="text-align:center;font-size:1.2rem;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date Played</label>
+              <input type="date" id="scoreDate" class="form-input" />
+            </div>
+            <div style="padding-bottom:1px;">
+              <button class="btn btn-gold w-full" id="submitScoreBtn" onclick="submitScore()"
+                      style="height:48px;justify-content:center;">Add Score</button>
+            </div>
+          </div>
+          <div class="score-warning">
+            <span class="warn-icon">⚠</span>
+            <span>Maximum 5 scores stored. Adding a new score will automatically remove your oldest entry.</span>
+          </div>
+        </div>
+
+        <div class="scores-list" id="scoresList">
+          <div class="skeleton" style="height:64px;border-radius:12px;margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:64px;border-radius:12px;margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:64px;border-radius:12px;"></div>
+        </div>
+
+        <!-- Score stats bar -->
+        <div id="scoreStats" class="hidden" style="margin-top:20px;">
+          <div class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px;padding:18px 22px;">
+            <div style="text-align:center;">
+              <div class="stat-card-label">Highest</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold);" id="scoreHigh">—</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="stat-card-label">Lowest</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--text-primary);" id="scoreLow">—</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="stat-card-label">Average</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--text-primary);" id="scoreAvg">—</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="stat-card-label">Trend</div>
+              <div style="font-size:1.6rem;" id="scoreTrend">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ DRAW HISTORY PANEL ══ -->
+      <div class="content-panel" id="panel-draws">
+        <div class="panel-title">Draw History</div>
+        <div class="panel-subtitle">Monthly draws you have participated in. Gold balls = your score matched.</div>
+        <div id="drawsContent">
+          <div class="skeleton" style="height:90px;border-radius:14px;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:90px;border-radius:14px;"></div>
+        </div>
+      </div>
+
+      <!-- ══ CHARITY PANEL ══ -->
+      <div class="content-panel" id="panel-charity">
+        <div class="panel-title">My Charity</div>
+        <div class="panel-subtitle">Your subscription contribution goes to the charity below. You can change or increase at any time.</div>
+
+        <div id="charityDetail"><div class="skeleton" style="height:130px;border-radius:14px;margin-bottom:20px;"></div></div>
+
+        <!-- Contribution Calculator (PRD §08) -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-head" style="margin-bottom:14px;">Contribution Calculator</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div class="form-group">
+              <label class="form-label">Subscription Plan</label>
+              <select id="calcPlan" class="form-select" onchange="calcContribution()">
+                <option value="14.99">Monthly — £14.99</option>
+                <option value="119.99">Yearly — £119.99</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contribution %: <span id="calcPctLabel">10</span>%</label>
+              <input type="range" id="calcPct" min="10" max="50" value="10"
+                style="width:100%;accent-color:var(--gold);cursor:pointer;margin-top:10px;" onchange="calcContribution()" oninput="calcContribution()" />
+            </div>
+          </div>
+          <div class="calc-result" id="calcResult">
+            <div class="calc-row"><span>Subscription fee</span><span id="calcFee">£14.99</span></div>
+            <div class="calc-row"><span>To charity</span><span id="calcCharity" style="color:var(--success);">£1.50</span></div>
+            <div class="calc-row"><span>Prize pool contribution</span><span id="calcPrize">£7.50</span></div>
+            <div class="calc-row"><span>Platform fee</span><span id="calcPlatform">£6.00</span></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 style="font-size:1.05rem;margin-bottom:16px;">Change Your Charity</h3>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;flex-wrap:wrap;">
+          <div class="form-group">
+            <label class="form-label">Select Charity</label>
+            <select id="changeCharity" class="form-select"></select>
+          </div>
+          <button class="btn btn-gold" onclick="updateCharity()">Save Changes</button>
+        </div>
+        <div class="form-group mt-16">
+          <label class="form-label">Contribution Percentage: <span id="changePctLabel">10</span>%</label>
+          <input type="range" id="changePct" min="10" max="50" value="10"
+            style="width:100%;accent-color:var(--gold);cursor:pointer;" />
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-dim);margin-top:4px;">
+            <span>10% minimum</span><span>50%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ WINNINGS PANEL ══ -->
+      <div class="content-panel" id="panel-winnings">
+        <div class="panel-title">My Winnings</div>
+        <div class="panel-subtitle">Prize history and payment status for all your draw wins.</div>
+
+        <div class="stats-grid" style="margin-bottom:20px;">
+          <div class="stat-card">
+            <div class="stat-card-label">Total Won</div>
+            <div class="stat-card-value" id="wTotal">£0</div>
+            <div class="stat-card-sub">all time</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-card-label">Paid Out</div>
+            <div class="stat-card-value" id="wPaid">£0</div>
+            <div class="stat-card-sub">confirmed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Pending</div>
+            <div class="stat-card-value" id="wPending">£0</div>
+            <div class="stat-card-sub">awaiting verification</div>
+          </div>
+        </div>
+
+        <!-- Proof upload section (PRD §09) -->
+        <div id="proofUploadSection" class="hidden card" style="margin-bottom:20px;border-color:rgba(201,168,76,0.3);">
+          <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;">
+            <span style="font-size:1.5rem;">📋</span>
+            <div>
+              <div style="font-weight:500;margin-bottom:4px;">Winner Verification Required</div>
+              <p class="text-sm text-muted">You have a pending prize. Upload a screenshot of your scores from the golf platform to verify your win.</p>
+            </div>
+          </div>
+          <div class="form-group mb-16">
+            <label class="form-label">Select Pending Win</label>
+            <select id="proofWinnerSelect" class="form-select"></select>
+          </div>
+          <div class="form-group mb-16">
+            <label class="form-label">Proof Screenshot URL</label>
+            <input type="url" id="proofUrl" class="form-input" placeholder="https://…link to your screenshot…" />
+            <span class="text-sm text-muted" style="margin-top:4px;display:block;">Upload your screenshot to Imgur, Google Drive, or similar and paste the link.</span>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="submitProof()">Submit Proof</button>
+        </div>
+
+        <div id="winningsContent">
+          <div class="skeleton" style="height:100px;border-radius:14px;"></div>
+        </div>
+      </div>
+
+      <!-- ══ SUBSCRIPTION PANEL ══ -->
+      <div class="content-panel" id="panel-subscription">
+        <div class="panel-title">Subscription</div>
+        <div class="panel-subtitle">Your current membership plan and billing information.</div>
+        <div id="subscriptionContent">
+          <div class="skeleton" style="height:200px;border-radius:14px;"></div>
+        </div>
+      </div>
+
+      <!-- ══ PROFILE PANEL ══ -->
+      <div class="content-panel" id="panel-profile">
+        <div class="panel-title">Profile Settings</div>
+        <div class="panel-subtitle">Update your personal information and security settings.</div>
+        <div style="max-width:520px;">
+          <div class="card" style="margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:20px;">
+              <div class="user-avatar" id="profileAvatar" style="width:56px;height:56px;font-size:1.4rem;flex-shrink:0;">G</div>
+              <div>
+                <div style="font-size:1.05rem;font-weight:500;" id="profileName">—</div>
+                <div class="text-muted text-sm" id="profileEmail">—</div>
+                <div class="badge badge-gold mt-8" id="profileRole">User</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                <input type="text" id="pfFirst" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input type="text" id="pfLast" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Email Address</label>
+              <input type="email" id="pfEmail" class="form-input" disabled
+                     style="opacity:0.5;cursor:not-allowed;" />
+              <span class="text-sm text-muted" style="margin-top:4px;display:block;">Email is managed via your auth provider.</span>
+            </div>
+            <button class="btn btn-gold btn-sm" id="saveProfileBtn" onclick="saveProfile()">Save Profile</button>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem;margin-bottom:16px;">Change Password</h3>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" id="pfNewPwd" class="form-input" placeholder="Minimum 8 characters" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="pfConfirmPwd" class="form-input" placeholder="Repeat password" />
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>

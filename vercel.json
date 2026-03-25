@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "name": "greendraw-golf-charity",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/dashboard",
+      "destination": "/pages/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "destination": "/pages/login",
+      "permanent": false
+    },
+    {
+      "source": "/signup",
+      "destination": "/pages/signup",
+      "permanent": false
+    },
+    {
+      "source": "/charities",
+      "destination": "/pages/charities",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

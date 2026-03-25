@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Charities — GreenDraw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <style>
+    body { padding-top: 80px; }
+
+    .page-hero {
+      position: relative;
+      padding: 80px 0 60px;
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(26,107,58,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .page-hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 300;
+      margin-bottom: 16px;
+    }
+    .page-hero p { color: var(--text-muted); max-width: 540px; font-size: 1rem; line-height: 1.7; }
+
+    .search-bar-wrap {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .search-bar-wrap .form-input { max-width: 340px; }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .chip {
+      padding: 6px 16px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+    }
+
+    .charities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .charity-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .charity-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(201,168,76,0.35);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+    }
+
+    .charity-img-wrap { position: relative; overflow: hidden; height: 200px; }
+    .charity-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      filter: brightness(0.85) saturate(0.75);
+    }
+    .charity-card:hover .charity-img { transform: scale(1.04); }
+
+    .charity-featured-badge {
+      position: absolute;
+      top: 14px; left: 14px;
+      background: var(--gold);
+      color: #0B0D0C;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 50px;
+    }
+
+    .charity-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .charity-category {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .charity-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .charity-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      flex: 1;
+      margin-bottom: 18px;
+    }
+    .charity-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: auto;
+    }
+    .charity-subscribers {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+
+    .impact-banner {
+      background: linear-gradient(135deg, rgba(26,107,58,0.12), rgba(201,168,76,0.06));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .impact-banner h2 {
+      font-size: 1.8rem;
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+    .impact-banner p { color: var(--text-muted); font-size: 0.9rem; }
+
+    @media (max-width: 768px) {
+      .impact-banner { padding: 24px; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="../index.html" class="nav-logo">Green<span>Draw</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../index.html#how-it-works">How It Works</a></li>
+    <li><a href="charities.html" class="active">Charities</a></li>
+    <li><a href="../index.html#prizes">Prizes</a></li>
+    <li><a href="../index.html#plans">Plans</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn btn-ghost btn-sm" id="navLogin">Login</a>
+    <a href="signup.html" class="btn btn-gold btn-sm">Get Started</a>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="container">
+    <p class="section-label">Making a Difference</p>
+    <h1 class="section-title">Our <em>Charity</em> Partners</h1>
+    <p>Every GreenDraw subscription contributes a minimum of 10% to the charity of your choice.
+       Browse our trusted partners below and choose the cause closest to your heart.</p>
+
+    <div class="search-bar-wrap">
+      <input type="text" class="form-input" id="charitySearch" placeholder="🔍  Search charities…" oninput="filterCharities()" />
+    </div>
+    <div class="filter-chips" id="filterChips">
+      <span class="chip active" data-cat="all" onclick="setCategory('all', this)">All</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="section" style="padding-top: 0;">
+  <div class="container">
+
+    <!-- Impact Banner -->
+    <div class="impact-banner">
+      <div>
+        <h2>Your subscription <em style="font-style:italic;color:var(--gold);">changes lives.</em></h2>
+        <p>10% minimum of every plan goes directly to your chosen charity. You can always give more.</p>
+      </div>
+      <div style="display:flex;gap:28px;flex-wrap:wrap;">
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold);" id="totalDonated">£10K+</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Total Donated</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--gold);" id="charitiesCount">4</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;">Partner Charities</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charities Grid -->
+    <div class="charities-grid" id="charitiesGrid">
+      <!-- Skeletons while loading -->
+      ${[1,2,3,4].map(() => `
+        <div class="charity-card">
+          <div class="skeleton" style="height:200px;"></div>
+          <div class="charity-body">
+            <div class="skeleton mb-8" style="height:12px;width:40%;border-radius:6px;"></div>
+            <div class="skeleton mb-8" style="height:20px;width:70%;border-radius:6px;"></div>
+            <div class="skeleton" style="height:56px;border-radius:6px;"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="section" style="padding-top:0;">
+  <div class="container text-center">
+    <div class="card" style="max-width:560px;margin:0 auto;padding:48px 40px;">
+      <div style="font-size:2.5rem;margin-bottom:16px;">💚</div>
+      <h2 style="font-size:1.8rem;margin-bottom:12px;">Ready to make an impact?</h2>
+      <p class="text-muted mb-24">Join GreenDraw and start supporting a charity you believe in — while playing the game you love.</p>
+      <a href="signup.html" class="btn btn-gold" style="justify-content:center;width:100%;">Get Started Today →</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script>
+let allCharities = [];
+let activeCategory = 'all';
+
+const FALLBACK = [
+  { id: 'golf-foundation', name: 'Golf Foundation', description: 'Empowering young people through golf — building confidence, resilience, and life skills across the UK.', category: 'Youth & Sports', image_url: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=700&q=80', featured: true },
+  { id: 'cancer-research', name: 'Cancer Research UK', description: 'World-leading cancer research to defeat cancer and save more lives across all communities.', category: 'Health & Research', image_url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=700&q=80', featured: false },
+  { id: 'macmillan', name: 'Macmillan Cancer Support', description: 'Supporting people living with cancer from diagnosis through treatment and beyond.', category: 'Support Services', image_url: 'https://images.unsplash.com/photo-1559028012-481c04fa702d?w=700&q=80', featured: false },
+  { id: 'mind', name: 'Mind Mental Health', description: 'Providing advice and support to empower anyone experiencing a mental health problem.', category: 'Mental Health', image_url: 'https://images.unsplash.com/photo-1493612276216-ee3925520721?w=700&q=80', featured: false },
+];
+
+async function init() {
+  // Auth nav
+  try {
+    const user = await getCurrentUser();
+    if (user) {
+      document.getElementById('navLogin').textContent = 'Dashboard';
+      document.getElementById('navLogin').href = 'dashboard.html';
+    }
+  } catch {}
+
+  // Load charities
+  try {
+    const { data, error } = await sb.from('charities').select('*').eq('active', true).order('featured', { ascending: false }).order('name');
+    allCharities = (data && data.length) ? data : FALLBACK;
+  } catch {
+    allCharities = FALLBACK;
+  }
+
+  document.getElementById('charitiesCount').textContent = allCharities.length;
+  buildCategoryChips();
+  renderGrid(allCharities);
+}
+
+function buildCategoryChips() {
+  const cats = ['all', ...new Set(allCharities.map(c => c.category).filter(Boolean))];
+  const wrap = document.getElementById('filterChips');
+  wrap.innerHTML = cats.map(cat => `
+    <span class="chip ${cat === 'all' ? 'active' : ''}" data-cat="${cat}" onclick="setCategory('${cat}', this)">${cat === 'all' ? 'All' : cat}</span>
+  `).join('');
+}
+
+function setCategory(cat, el) {
+  activeCategory = cat;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterCharities();
+}
+
+function filterCharities() {
+  const q = document.getElementById('charitySearch').value.toLowerCase();
+  const filtered = allCharities.filter(c => {
+    const matchCat = activeCategory === 'all' || c.category === activeCategory;
+    const matchQ   = !q || c.name.toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  renderGrid(filtered);
+}
+
+function renderGrid(list) {
+  const grid = document.getElementById('charitiesGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="icon">🔍</div>
+      <p>No charities match your search.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(c => `
+    <div class="charity-card">
+      <div class="charity-img-wrap">
+        <img class="charity-img" src="${c.image_url || 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=700&q=80'}" alt="${c.name}" loading="lazy" />
+        ${c.featured ? '<span class="charity-featured-badge">⭐ Featured</span>' : ''}
+      </div>
+      <div class="charity-body">
+        <div class="charity-category">${c.category || 'Charity'}</div>
+        <div class="charity-name">${c.name}</div>
+        <p class="charity-desc">${c.description || ''}</p>
+        <div class="charity-footer">
+          <span class="charity-subscribers">💚 Min. 10% contribution</span>
+          <a href="signup.html?charity=${c.id}" class="btn btn-gold btn-sm">Support →</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+init();
+</script>
+</body>
+</html>

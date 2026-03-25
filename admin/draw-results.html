@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draw Results — GreenDraw Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <style>
+    .match-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .match-3 { border-left: 3px solid var(--gold-dim); }
+    .match-4 { border-left: 3px solid var(--gold); }
+    .match-5 { border-left: 3px solid var(--green-light); }
+  </style>
+</head>
+<body style="background:var(--bg-dark);min-height:100vh;">
+<div style="max-width:900px;margin:0 auto;padding:40px 24px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <a href="index.html" style="font-size:0.82rem;color:var(--text-muted);">← Admin Panel</a>
+      <h1 style="font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;margin-top:6px;">Draw Result Checker</h1>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h2 style="font-size:1.1rem;margin-bottom:16px;">Select Draw</h2>
+    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div class="form-group" style="flex:1;min-width:200px;">
+        <label class="form-label">Published Draw</label>
+        <select id="drawSelect" class="form-select" onchange="loadResults()">
+          <option value="">— Select a draw —</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="processWinners()">⚡ Process & Save Winners</button>
+    </div>
+    <div id="drawInfo" style="margin-top:16px;display:none;">
+      <div class="draw-numbers" id="drawnNums" style="margin-bottom:8px;"></div>
+      <p class="text-sm text-muted" id="drawMeta"></p>
+    </div>
+  </div>
+
+  <div id="resultsArea">
+    <div class="score-empty" style="background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);">
+      <div class="score-empty-icon">🎰</div>
+      <p>Select a published draw to see match results.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase.js"></script>
+<script>
+let draws = [];
+let currentDraw = null;
+let matchResults = [];
+
+(async () => {
+  const user = await getCurrentUser();
+  if (!user) { window.location.href = '../pages/login.html'; return; }
+
+  const { data } = await sb.from('draws').select('*').eq('status','published').order('draw_date', { ascending: false });
+  draws = data || [];
+
+  const sel = document.getElementById('drawSelect');
+  draws.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.name} — ${formatDate(d.draw_date)}`;
+    sel.appendChild(opt);
+  });
+})();
+
+async function loadResults() {
+  const id = document.getElementById('drawSelect').value;
+  if (!id) return;
+  currentDraw = draws.find(d => d.id === id);
+  if (!currentDraw) return;
+
+  // Show drawn numbers
+  document.getElementById('drawInfo').style.display = 'block';
+  document.getElementById('drawnNums').innerHTML = currentDraw.draw_numbers.map(n =>
+    `<div class="draw-ball">${n}</div>`
+  ).join('');
+  document.getElementById('drawMeta').textContent =
+    `Prize Pool: £${currentDraw.prize_pool || 0} · Date: ${formatDate(currentDraw.draw_date)}`;
+
+  document.getElementById('resultsArea').innerHTML =
+    '<div class="skeleton" style="height:200px;border-radius:14px;"></div>';
+
+  // Load all active users' latest 5 scores
+  const { data: profiles } = await sb.from('profiles')
+    .select('id, full_name, email')
+    .eq('subscription_status', 'active');
+
+  const { data: scores } = await sb.from('scores')
+    .select('user_id, score')
+    .order('played_date', { ascending: false });
+
+  // Group scores by user (max 5)
+  const userScores = {};
+  (scores || []).forEach(s => {
+    if (!userScores[s.user_id]) userScores[s.user_id] = [];
+    if (userScores[s.user_id].length < 5) userScores[s.user_id].push(s.score);
+  });
+
+  const drawNums = currentDraw.draw_numbers;
+  matchResults = [];
+
+  (profiles || []).forEach(p => {
+    const pScores = userScores[p.id] || [];
+    const matches = pScores.filter(s => drawNums.includes(s));
+    if (matches.length >= 3) {
+      matchResults.push({ profile: p, scores: pScores, matches, matchCount: matches.length });
+    }
+  });
+
+  // Sort by match count desc
+  matchResults.sort((a, b) => b.matchCount - a.matchCount);
+
+  // Calculate prizes
+  const pool = currentDraw.prize_pool || 0;
+  const count5 = matchResults.filter(r => r.matchCount === 5).length;
+  const count4 = matchResults.filter(r => r.matchCount === 4).length;
+  const count3 = matchResults.filter(r => r.matchCount === 3).length;
+
+  function prizeFor(r) {
+    if (r.matchCount === 5) return count5 > 0 ? (pool * 0.40) / count5 : 0;
+    if (r.matchCount === 4) return count4 > 0 ? (pool * 0.35) / count4 : 0;
+    return count3 > 0 ? (pool * 0.25) / count3 : 0;
+  }
+
+  matchResults.forEach(r => { r.prize = prizeFor(r); });
+
+  renderResults();
+}
+
+function renderResults() {
+  const el = document.getElementById('resultsArea');
+  if (!matchResults.length) {
+    el.innerHTML = `<div class="card text-center" style="padding:48px;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🎯</div>
+      <p style="color:var(--text-muted);">No users matched 3 or more numbers in this draw.</p>
+    </div>`;
+    return;
+  }
+
+  const sections = [
+    { count: 5, label: '🏆 5-Number Match — Jackpot', cls: 'match-5', pct: '40%' },
+    { count: 4, label: '🥇 4-Number Match', cls: 'match-4', pct: '35%' },
+    { count: 3, label: '🥉 3-Number Match', cls: 'match-3', pct: '25%' },
+  ];
+
+  el.innerHTML = sections.map(sec => {
+    const group = matchResults.filter(r => r.matchCount === sec.count);
+    if (!group.length) return '';
+    return `
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+          <h3 style="font-size:1.1rem;">${sec.label}</h3>
+          <span class="badge badge-gold">Pool share: ${sec.pct}</span>
+        </div>
+        ${group.map(r => `
+          <div class="score-row ${sec.cls}" style="margin-bottom:10px;">
+            <div style="flex:1;">
+              <div style="font-weight:500;font-size:0.95rem;">${r.profile.full_name || r.profile.email || '—'}</div>
+              <div class="text-sm text-muted">${r.matches.length} matches: ${r.matches.join(', ')}</div>
+              <div class="draw-numbers" style="margin-top:8px;gap:6px;">
+                ${r.scores.map(s => `
+                  <div class="draw-ball ${r.matches.includes(s) ? 'match' : ''}" style="width:30px;height:30px;font-size:0.75rem;">${s}</div>
+                `).join('')}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--gold);">£${r.prize.toFixed(2)}</div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+async function processWinners() {
+  if (!currentDraw) return showToast('Select a draw first.', 'error');
+  if (!matchResults.length) return showToast('No winners to process.', 'info');
+
+  let saved = 0;
+  for (const r of matchResults) {
+    const { error } = await sb.from('winners').upsert({
+      draw_id: currentDraw.id,
+      user_id: r.profile.id,
+      match_count: r.matchCount,
+      prize_amount: r.prize,
+      payment_status: 'pending'
+    }, { onConflict: 'draw_id,user_id' });
+    if (!error) saved++;
+  }
+  showToast(`${saved} winner${saved !== 1 ? 's' : ''} saved to database!`, 'success');
+}
+</script>
+</body>
+</html>
